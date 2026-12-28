@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Roux 法 練習・完全ガイド",
+  "short_name": "ROUX",
+  "lang": "ja",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060e20",
+  "theme_color": "#060e20",
+  "icons": [
+    {
+      "src": "./roux-icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./roux-icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./roux-maskable-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -2,15 +2,468 @@
 :root{color-scheme:dark;--bg:#101722;--panel:#192333;--ink:#edf1f7;--muted:#a9b5c8;--line:#364359;--accent:#82b5ff;--soft:#24364d;--green:#7bd9a6}
 *{box-sizing:border-box}html,body{margin:0;background:var(--panel);color:var(--ink)}body{font:15px/1.6 system-ui,-apple-system,sans-serif}main{max-width:760px;margin:auto;padding:16px 14px 40px}h1{font-size:24px;margin:0}h2{font-size:18px;margin:0 0 7px}p{margin:6px 0 12px}.small{font-size:12px;color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}select,button{font:inherit;border:1px solid var(--line);border-radius:10px;background:#202c3e;color:var(--ink);padding:9px 12px;min-height:44px;cursor:pointer;touch-action:manipulation}select{width:100%;font-weight:650}select option{background:#202c3e;color:var(--ink)}button:disabled{opacity:.4;cursor:default}.primary{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:650}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row button{flex:1}.moves{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}.moves button{min-height:38px;padding:4px 12px;font:600 17px ui-monospace,monospace}.moves .done{background:var(--soft);color:var(--muted)}.moves .next{border:2px solid var(--accent);color:var(--accent)}.stage{position:relative;overflow:hidden;border-radius:13px;background:#101722;border:1px solid var(--line)}canvas{width:100%;height:clamp(280px,76vw,425px);display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain;cursor:grab}canvas.dragging{cursor:grabbing}.overlay{position:absolute;top:8px;left:10px;pointer-events:none;font-size:12px;color:var(--muted)}.step{font-size:19px;font-weight:750}.note{min-height:72px;margin:8px 0}.status{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.piece{border:1px solid var(--line);border-radius:8px;padding:5px 7px;font-size:12px;background:#172131}.piece.ok{background:#19372e;border-color:#396d56;color:#b9f2d2}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid #9ca3af;margin-right:2px}code{font-family:ui-monospace,monospace;overflow-wrap:anywhere;color:var(--ink)}a{color:var(--accent)}label{display:flex;gap:7px;align-items:center}input{width:19px;height:19px;accent-color:var(--accent)}.compare{margin-top:10px}.compare button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)}.hide{display:none}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html:not(.fb-embedded),html:not(.fb-embedded) body{background:var(--bg)}html.fb-embedded main{padding:0 8px 4px;max-width:none}html.fb-embedded main>h1{display:none}html.fb-embedded main>.panel{margin-top:8px}html.fb-embedded main>p.small{margin-top:4px}
-</style><script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('fb-embedded');</script></head><body><main><h1>Roux FB｜3Dブロック講座</h1><p class="small">黄色 U・白 D・緑 F・赤 L・青 B・橙 R 固定。対象6個のパーツを追跡。</p><section class="panel"><select id="lesson" aria-label="練習例"></select><p id="intro"></p><div class="compare row hide" id="compare"><button id="good" aria-pressed="true">先読み 3手</button><button id="bad" aria-pressed="false">先読みなし 5手</button></div><div class="stage"><canvas id="cube" aria-label="ドラッグで回転できる3Dキューブ"></canvas><span class="overlay">ドラッグで視点変更</span></div><div class="row" style="margin-top:8px"><button id="front">左・手前</button><button id="back">左・奥</button><button id="bottom">左・下面</button></div><div class="row" style="margin-top:8px"><label><input type="checkbox" id="all">全パーツを着色</label><span class="small" id="count"></span></div><div class="moves" id="moves"></div><div class="row"><button id="reset">最初</button><button id="prev">◀ 前</button><button class="primary" id="next">次 ▶</button><button id="play">連続再生</button></div><div class="note"><div class="step" id="step"></div><div id="explain"></div></div><div class="status" id="status"></div></section><section class="panel"><h2>実物で同じ配置を作る</h2><p class="small">完成状態から、黄色上・緑正面・赤左で次の手順を回してください。M列を含む例では途中でU/Fなどのセンター色が変わりますが、持ち替えません。</p><code id="setup"></code><div class="row" style="margin-top:10px"><button id="copy">作成手順をコピー</button></div><p class="small">r = Rw（右2層）、MはLと同方向。2は180°。灰色のステッカーは今回のFBと無関係です。</p></section><section class="panel"><h2>練習の進め方</h2><p>まずは「次」を押す前に、対象パーツがどこへ移動するか予想。次にスクエア完成までを見ずに回し、残りのペアを追跡しましょう。練習例は仕組みを理解するための意図的に簡単な配置です。</p><p class="small">参考：<a href="https://tutorial.rouxers.com/intermediate/first-block.html">Roux Tutorial</a> ／ <a href="https://book.rouxers.com/fb.html">The Roux Reader</a> ／ <a href="https://hili-roux.hatenablog.com/entry/2019/03/07/230840">日本語FB解説</a></p></section></main><script>
+</style><script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('fb-embedded');</script></head><body><main><h1>Roux FB｜3Dブロック講座</h1><p class="small">黄色 U・白 D・緑 F・赤 L・青 B・橙 R 固定。対象6個のパーツを追跡。</p><section class="panel"><label for="category" style="margin-bottom:5px">コツを選択（7種類・35例題）</label><select id="category"></select><div class="row" style="margin-top:8px"><select id="lesson" aria-label="練習例" style="flex:1;width:auto;min-width:0"></select><button id="randomLesson" type="button">別の例題</button></div><div class="row" style="margin-top:8px"><label><input type="checkbox" id="hideSolution">解答を隠して練習</label></div><p id="intro"></p><div class="compare row hide" id="compare"><button id="good" aria-pressed="true">先読み</button><button id="bad" aria-pressed="false">先にスクエア</button></div><div class="stage"><canvas id="cube" aria-label="ドラッグで回転できる3Dキューブ"></canvas><span class="overlay">ドラッグで視点変更</span></div><div class="row" style="margin-top:8px"><button id="front">左・手前</button><button id="back">左・奥</button><button id="bottom">左・下面</button></div><div class="row" style="margin-top:8px"><label><input type="checkbox" id="all">全パーツを着色</label><span class="small" id="count"></span></div><div class="moves" id="moves"></div><button id="revealSolution" class="primary hide" style="width:100%;margin:8px 0">解答と解説を見る</button><div class="row"><button id="reset">最初</button><button id="prev">◀ 前</button><button class="primary" id="next">次 ▶</button><button id="play">連続再生</button></div><div class="note"><div class="step" id="step"></div><div id="explain"></div></div><div class="status" id="status"></div></section><section class="panel"><h2>実物で同じ配置を作る</h2><p class="small">完成状態から、黄色上・緑正面・赤左で次の手順を回してください。M列を含む例では途中でU/Fなどのセンター色が変わりますが、持ち替えません。</p><code id="setup"></code><div class="row" style="margin-top:10px"><button id="copy">作成手順をコピー</button></div><p class="small">r = Rw（右2層）、MはLと同方向。2は180°。灰色のステッカーは今回のFBと無関係です。</p></section><section class="panel"><h2>練習の進め方</h2><p>まずは「次」を押す前に、対象パーツがどこへ移動するか予想。次にスクエア完成までを見ずに回し、残りのペアを追跡しましょう。練習例は仕組みを理解するための意図的に簡単な配置です。</p><p class="small">参考：<a href="https://tutorial.rouxers.com/intermediate/first-block.html">Roux Tutorial</a> ／ <a href="https://book.rouxers.com/fb.html">The Roux Reader</a> ／ <a href="https://hili-roux.hatenablog.com/entry/2019/03/07/230840">日本語FB解説</a></p></section></main><script>
 const lessons=[
- {title:'01｜DL → 手前ペア → 奥ペア',intro:'基本形。中央のDLエッジを入れ、手前と奥のペアを順に追加します。',sol:"D F B'",notes:['DLと2組のペアを探す。まずDでDLを入れられる。','D：赤白エッジがDLへ。手前ペアはDFとDFR、奥ペアはDBとDBRに来る。','F：手前ペアをまとめて入れ、2×2スクエアを完成。',"B'：奥ペアを直接入れてFB完成。"]},
- {title:'02｜ペアを先に作り、DLは後から',intro:'DLを先に揃える必要はありません。上段に作ったペアを保ったままDを回せます。',sol:"M D F' B'",notes:['手前コーナーはULF。赤緑エッジはUBにある。DLはまだ未完成。','M：エッジをUFへ。ULFのコーナーとペアになる。','D：ペアを上段に保存したままDLを入れる。',"F'：上段のペアを手前のスロットへ。", "B'：奥ペアを入れて完成。"]},
- {title:'03｜F一手で下段のペアを入れる',intro:'CFOPのように上段へ持っていく必要はありません。下段にあるペアを直接入れます。',sol:'F',notes:['DFの赤緑エッジとDFRの赤緑白コーナーがペア。下から見ても確認できる。','F：下段から手前スロットへ一手で挿入。']},
- {title:'04｜F2一手で反対側のペアを入れる',intro:'右手前にペアがある場合も、F2でそのまま左へ移せることがあります。',sol:'F2',notes:['FRとUFRのペアを見る。向きが合っているので作り直さない。','F2：180°回転だけで完成。']},
- {title:'05｜M列でエッジを運ぶ',intro:'M列は左側のスクエアを壊さず、エッジだけを運べる便利な通路です。',sol:"M' F",notes:['赤緑エッジはDB、対応するコーナーはDFR。奥のスクエアは完成済み。',"M'：エッジをDBからDFへ移し、コーナーとペアにする。",'F：ペアを一手で入れる。']},
- {title:'06｜Line + Line（2本の列）',intro:'左側のFL–L–BLの列と、白の3個の列を別々に作り、最後にDで合体します。',sol:"r' U' R2 D'",notes:['左中段の3個は既に完成。下段のDL・DLF・DBLを探す。',"r'：赤白エッジをUFからDFへ。", "U'：赤緑白コーナーをUBRへ配置。",'R2：白のコーナー・エッジ・コーナーが手前下段に一直線。下面視点で確認。',"D'：下段の3個を左へ移し、2本の列を合体。"]},
- {title:'07｜先読みで残りのペアを楽にする',intro:'同じ初期配置で2つの解法を比較。先にUを回すと、Fでスクエアを作った後の奥ペアが簡単になります。',sol:'U F B',alt:"F U' R M2 B'",notes:['DLは完成。手前ペアはF一手で入るが、先に奥ペアを確認する。','U：奥ペアをUB・UBLへまとめて移動し、次のFから逃がす。','F：手前スクエア完成。奥ペアはB一手の位置に残る。','B：FB完成。合計3手。'],altNotes:['同じ初期配置。先読みせず手前スクエアを作るルート。','F：手前は完成するが、奥ペアは難しい配置になる。',"U'：奥のコーナーを運ぶ。",'R：残りのペアの配置を調整。','M2：エッジを運ぶ。',"B'：奥ペアを入れ、FB完成。合計5手。"]}
+ {
+  "title": "例題 1｜DL → 手前ペア → 奥ペア",
+  "intro": "基本形。中央のDLエッジを入れ、手前と奥のペアを順に追加します。",
+  "sol": "D F B'",
+  "notes": [
+   "DLと2組のペアを探す。まずDでDLを入れられる。",
+   "D：赤白エッジがDLへ。手前ペアはDFとDFR、奥ペアはDBとDBRに来る。",
+   "F：手前ペアをまとめて入れ、2×2スクエアを完成。",
+   "B'：奥ペアを直接入れてFB完成。"
+  ],
+  "cat": 1
+ },
+ {
+  "cat": 1,
+  "title": "例題 2｜配置 2（3手）",
+  "intro": "先にDLを接続し、手前または奥のペアを順に入れる。",
+  "sol": "D2 F B",
+  "notes": [
+   "手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "D2：既存ペアを活かし、DLを左センターにつなげる。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 1,
+  "title": "例題 3｜配置 3（3手）",
+  "intro": "先にDLを接続し、手前または奥のペアを順に入れる。",
+  "sol": "D2 F B'",
+  "notes": [
+   "手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "D2：既存ペアを活かし、DLを左センターにつなげる。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 1,
+  "title": "例題 4｜配置 4（3手）",
+  "intro": "先にDLを接続し、手前または奥のペアを順に入れる。",
+  "sol": "D2 F B2",
+  "notes": [
+   "手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "D2：既存ペアを活かし、DLを左センターにつなげる。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B2：奥の既存ペアをB2でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 1,
+  "title": "例題 5｜配置 5（3手）",
+  "intro": "先にDLを接続し、手前または奥のペアを順に入れる。",
+  "sol": "D2 F' B",
+  "notes": [
+   "手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "D2：既存ペアを活かし、DLを左センターにつなげる。",
+   "F'：手前の既存ペアをF'でまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "title": "例題 1｜ペアを先に作り、DLは後から",
+  "intro": "DLを先に揃える必要はありません。上段に作ったペアを保ったままDを回せます。",
+  "sol": "M D F' B'",
+  "notes": [
+   "手前コーナーはULF。赤緑エッジはUBにある。DLはまだ未完成。",
+   "M：エッジをUFへ。ULFのコーナーとペアになる。",
+   "D：ペアを上段に保存したままDLを入れる。",
+   "F'：上段のペアを手前のスロットへ。",
+   "B'：奥ペアを入れて完成。"
+  ],
+  "cat": 2
+ },
+ {
+  "cat": 2,
+  "title": "例題 2｜配置 2（4手）",
+  "intro": "先にペアを形成し、壊さないようDLを入れる。",
+  "sol": "M2 D F B",
+  "notes": [
+   "手前ペアあり。次の一手を予想。",
+   "M2：奥のエッジとコーナーを正しい向きでペアにする。 M列でDLエッジ UF→DB、奥エッジ DF→UB。",
+   "D：既存ペアを活かし、DLを左センターにつなげる。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 2,
+  "title": "例題 3｜配置 3（4手）",
+  "intro": "先にペアを形成し、壊さないようDLを入れる。",
+  "sol": "M2 D F' B",
+  "notes": [
+   "まだ完成した接続・ペアはありません。。次の一手を予想。",
+   "M2：手前のエッジとコーナーを正しい向きでペアにする。 奥のエッジとコーナーを正しい向きでペアにする。 M列でDLエッジ UF→DB、手前エッジ DB→UF、奥エッジ DF→UB。",
+   "D：既存ペアを活かし、DLを左センターにつなげる。",
+   "F'：手前の既存ペアをF'でまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 2,
+  "title": "例題 4｜配置 4（4手）",
+  "intro": "先にペアを形成し、壊さないようDLを入れる。",
+  "sol": "M2 D F' B'",
+  "notes": [
+   "奥ペアあり。次の一手を予想。",
+   "M2：手前のエッジとコーナーを正しい向きでペアにする。 M列でDLエッジ UF→DB、手前エッジ DB→UF。",
+   "D：既存ペアを活かし、DLを左センターにつなげる。",
+   "F'：手前の既存ペアをF'でまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 2,
+  "title": "例題 5｜配置 5（4手）",
+  "intro": "先にペアを形成し、壊さないようDLを入れる。",
+  "sol": "M2 D F' B2",
+  "notes": [
+   "奥ペアあり。次の一手を予想。",
+   "M2：手前のエッジとコーナーを正しい向きでペアにする。 M列でDLエッジ UF→DB、手前エッジ DB→UF。",
+   "D：既存ペアを活かし、DLを左センターにつなげる。",
+   "F'：手前の既存ペアをF'でまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B2：奥の既存ペアをB2でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "title": "例題 1｜F一手で下段のペアを入れる",
+  "intro": "CFOPのように上段へ持っていく必要はありません。下段にあるペアを直接入れます。",
+  "sol": "F",
+  "notes": [
+   "DFの赤緑エッジとDFRの赤緑白コーナーがペア。下から見ても確認できる。",
+   "F：下段から手前スロットへ一手で挿入。"
+  ],
+  "cat": 3
+ },
+ {
+  "cat": 3,
+  "title": "例題 2｜配置 2（1手）",
+  "intro": "既にあるペアを上段・下段から90°で直接挿入。",
+  "sol": "F'",
+  "notes": [
+   "DL接続済み ／ 手前ペアあり ／ 奥スクエア完成。次の一手を予想。",
+   "F'：手前の既存ペアをF'でまとめて左センター側に入れる。 手前の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 3,
+  "title": "例題 3｜配置 3（1手）",
+  "intro": "既にあるペアを上段・下段から90°で直接挿入。",
+  "sol": "B",
+  "notes": [
+   "DL接続済み ／ 手前スクエア完成 ／ 奥ペアあり。次の一手を予想。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 3,
+  "title": "例題 4｜配置 4（1手）",
+  "intro": "既にあるペアを上段・下段から90°で直接挿入。",
+  "sol": "B'",
+  "notes": [
+   "DL接続済み ／ 手前スクエア完成 ／ 奥ペアあり。次の一手を予想。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 3,
+  "title": "例題 5｜配置 5（2手）",
+  "intro": "手前と奥のペアを90°回転で順に直接挿入。",
+  "sol": "F B",
+  "notes": [
+   "DL接続済み ／ 手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "title": "例題 1｜F2一手で反対側のペアを入れる",
+  "intro": "右手前にペアがある場合も、F2でそのまま左へ移せることがあります。",
+  "sol": "F2",
+  "notes": [
+   "FRとUFRのペアを見る。向きが合っているので作り直さない。",
+   "F2：180°回転だけで完成。"
+  ],
+  "cat": 4
+ },
+ {
+  "cat": 4,
+  "title": "例題 2｜配置 2（1手）",
+  "intro": "反対側のペアを180°で直接挿入。",
+  "sol": "B2",
+  "notes": [
+   "DL接続済み ／ 手前スクエア完成 ／ 奥ペアあり。次の一手を予想。",
+   "B2：奥の既存ペアをB2でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 4,
+  "title": "例題 3｜配置 3（2手）",
+  "intro": "180°でペアを入れ、残ったペアを直接挿入。",
+  "sol": "F2 B",
+  "notes": [
+   "DL接続済み ／ 手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "F2：手前の既存ペアをF2でまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 4,
+  "title": "例題 4｜配置 4（2手）",
+  "intro": "180°でペアを入れ、残ったペアを直接挿入。",
+  "sol": "F2 B'",
+  "notes": [
+   "DL接続済み ／ 手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "F2：手前の既存ペアをF2でまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 4,
+  "title": "例題 5｜配置 5（2手）",
+  "intro": "180°でペアを入れ、残ったペアを直接挿入。",
+  "sol": "F2 B2",
+  "notes": [
+   "DL接続済み ／ 手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "F2：手前の既存ペアをF2でまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B2：奥の既存ペアをB2でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "title": "例題 1｜M列でエッジを運ぶ",
+  "intro": "M列は左側のスクエアを壊さず、エッジだけを運べる便利な通路です。",
+  "sol": "M' F",
+  "notes": [
+   "赤緑エッジはDB、対応するコーナーはDFR。奥のスクエアは完成済み。",
+   "M'：エッジをDBからDFへ移し、コーナーとペアにする。",
+   "F：ペアを一手で入れる。"
+  ],
+  "cat": 5
+ },
+ {
+  "cat": 5,
+  "title": "例題 2｜配置 2（2手）",
+  "intro": "M列でエッジだけを運び、既存スクエアを保ってペアを作る。",
+  "sol": "M2 F",
+  "notes": [
+   "DL接続済み ／ 奥スクエア完成。次の一手を予想。",
+   "M2：手前のエッジとコーナーを正しい向きでペアにする。 M列で手前エッジ UB→DF。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 5,
+  "title": "例題 3｜配置 3（2手）",
+  "intro": "M列でエッジだけを運び、既存スクエアを保ってペアを作る。",
+  "sol": "M2 F'",
+  "notes": [
+   "DL接続済み ／ 奥スクエア完成。次の一手を予想。",
+   "M2：手前のエッジとコーナーを正しい向きでペアにする。 M列で手前エッジ DB→UF。",
+   "F'：手前の既存ペアをF'でまとめて左センター側に入れる。 手前の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 5,
+  "title": "例題 4｜配置 4（2手）",
+  "intro": "M列でエッジだけを運び、既存スクエアを保ってペアを作る。",
+  "sol": "M2 B",
+  "notes": [
+   "DL接続済み ／ 手前スクエア完成。次の一手を予想。",
+   "M2：奥のエッジとコーナーを正しい向きでペアにする。 M列で奥エッジ DF→UB。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 5,
+  "title": "例題 5｜配置 5（2手）",
+  "intro": "M列でエッジだけを運び、既存スクエアを保ってペアを作る。",
+  "sol": "M2 B'",
+  "notes": [
+   "DL接続済み ／ 手前スクエア完成。次の一手を予想。",
+   "M2：奥のエッジとコーナーを正しい向きでペアにする。 M列で奥エッジ UF→DB。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "title": "例題 1｜Line + Line（2本の列）",
+  "intro": "左側のFL–L–BLの列と、白の3個の列を別々に作り、最後にDで合体します。",
+  "sol": "r' U' R2 D'",
+  "notes": [
+   "左中段の3個は既に完成。下段のDL・DLF・DBLを探す。",
+   "r'：赤白エッジをUFからDFへ。",
+   "U'：赤緑白コーナーをUBRへ配置。",
+   "R2：白のコーナー・エッジ・コーナーが手前下段に一直線。下面視点で確認。",
+   "D'：下段の3個を左へ移し、2本の列を合体。"
+  ],
+  "cat": 6
+ },
+ {
+  "cat": 6,
+  "title": "例題 2｜配置 2（4手）",
+  "intro": "中段の列を維持し、下段用の3パーツを一直線にしてから合体。",
+  "sol": "r' U R2 D",
+  "notes": [
+   "中段の列あり。次の一手を予想。",
+   "r'：ワイド回転でDLエッジ DF→DB。",
+   "U：位置・向きの調整：奥コーナー URB→URF。",
+   "R2：下段用のコーナー・DL・コーナーが正しい向きで一直線になる。",
+   "D：DLエッジを左センターにつなげる。 手前のエッジとコーナーを正しい向きでペアにする。 手前の2×2スクエア完成。 奥のエッジとコーナーを正しい向きでペアにする。 奥の2×2スクエア完成。 2本の1×3の列を合体。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 6,
+  "title": "例題 3｜配置 3（4手）",
+  "intro": "中段の列を維持し、下段用の3パーツを一直線にしてから合体。",
+  "sol": "r' U R2 D'",
+  "notes": [
+   "中段の列あり。次の一手を予想。",
+   "r'：ワイド回転でDLエッジ UF→DF。",
+   "U：位置・向きの調整：手前コーナー ULB→URB。",
+   "R2：下段用のコーナー・DL・コーナーが正しい向きで一直線になる。",
+   "D'：DLエッジを左センターにつなげる。 手前のエッジとコーナーを正しい向きでペアにする。 手前の2×2スクエア完成。 奥のエッジとコーナーを正しい向きでペアにする。 奥の2×2スクエア完成。 2本の1×3の列を合体。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 6,
+  "title": "例題 4｜配置 4（4手）",
+  "intro": "中段の列を維持し、下段用の3パーツを一直線にしてから合体。",
+  "sol": "r' U R D",
+  "notes": [
+   "中段の列あり。次の一手を予想。",
+   "r'：ワイド回転でDLエッジ DF→DB。",
+   "U：位置・向きの調整：奥コーナー ULB→URB。",
+   "R：下段用のコーナー・DL・コーナーが正しい向きで一直線になる。",
+   "D：DLエッジを左センターにつなげる。 手前のエッジとコーナーを正しい向きでペアにする。 手前の2×2スクエア完成。 奥のエッジとコーナーを正しい向きでペアにする。 奥の2×2スクエア完成。 2本の1×3の列を合体。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 6,
+  "title": "例題 5｜配置 5（4手）",
+  "intro": "中段の列を維持し、下段用の3パーツを一直線にしてから合体。",
+  "sol": "r' U R D'",
+  "notes": [
+   "中段の列あり。次の一手を予想。",
+   "r'：ワイド回転でDLエッジ UF→DF。",
+   "U：FB対象パーツはそのまま。",
+   "R：下段用のコーナー・DL・コーナーが正しい向きで一直線になる。",
+   "D'：DLエッジを左センターにつなげる。 手前のエッジとコーナーを正しい向きでペアにする。 手前の2×2スクエア完成。 奥のエッジとコーナーを正しい向きでペアにする。 奥の2×2スクエア完成。 2本の1×3の列を合体。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "title": "例題 1｜先読みで残りのペアを楽にする",
+  "intro": "同じ初期配置で2つの解法を比較。先にUを回すと、Fでスクエアを作った後の奥ペアが簡単になります。",
+  "sol": "U F B",
+  "alt": "F U' R M2 B'",
+  "notes": [
+   "DLは完成。手前ペアはF一手で入るが、先に奥ペアを確認する。",
+   "U：奥ペアをUB・UBLへまとめて移動し、次のFから逃がす。",
+   "F：手前スクエア完成。奥ペアはB一手の位置に残る。",
+   "B：FB完成。合計3手。"
+  ],
+  "altNotes": [
+   "同じ初期配置。先読みせず手前スクエアを作るルート。",
+   "F：手前は完成するが、奥ペアは難しい配置になる。",
+   "U'：奥のコーナーを運ぶ。",
+   "R：残りのペアの配置を調整。",
+   "M2：エッジを運ぶ。",
+   "B'：奥ペアを入れ、FB完成。合計5手。"
+  ],
+  "cat": 7
+ },
+ {
+  "cat": 7,
+  "title": "例題 2｜配置 2（3手）",
+  "intro": "同じ配置で比較。先に残りのペアを移動し、スクエアを作ってもペアを崩さない。",
+  "sol": "U' B' F'",
+  "notes": [
+   "DL接続済み ／ 手前ペアあり ／ 奥ペアあり。次の一手を予想。",
+   "U'：位置・向きの調整：手前エッジ UL→UF、手前コーナー ULB→ULF。 先にB'を回すと手前ペアが離れる。先にこの手で逃がせば、スクエアの次にそのペアを入れられる。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。",
+   "F'：手前の既存ペアをF'でまとめて左センター側に入れる。 手前の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ],
+  "alt": "B' U R U2 F'",
+  "altNotes": [
+   "DL接続済み ／ 手前ペアあり ／ 奥ペアあり",
+   "B'：手前のペアを一時的に離す。 奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。",
+   "U：位置・向きの調整：手前エッジ UL→UB、手前コーナー URB→URF。",
+   "R：手前のエッジとコーナーを正しい向きでペアにする。",
+   "U2：位置・向きの調整：手前エッジ UB→UF、手前コーナー URB→ULF。",
+   "F'：手前の既存ペアをF'でまとめて左センター側に入れる。 手前の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 7,
+  "title": "例題 3｜配置 3（4手）",
+  "intro": "まずペアを作り、残りのペアを先に逃がすルートと比較する。",
+  "sol": "M U F B",
+  "notes": [
+   "DL接続済み ／ 奥ペアあり。次の一手を予想。",
+   "M：手前のエッジとコーナーを正しい向きでペアにする。 M列で手前エッジ UF→DF。",
+   "U：位置・向きの調整：奥エッジ UL→UB、奥コーナー ULF→ULB。 先にFを回すと奥ペアが離れる。先にこの手で逃がせば、スクエアの次にそのペアを入れられる。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ],
+  "alt": "M F U' R M2 B'",
+  "altNotes": [
+   "DL接続済み ／ 奥ペアあり",
+   "M：手前のエッジとコーナーを正しい向きでペアにする。 M列で手前エッジ UF→DF。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。 奥のペアを一時的に離す。",
+   "U'：位置・向きの調整：奥エッジ UL→UF、奥コーナー URF→URB。",
+   "R：位置・向きの調整：奥コーナー URB→DRB。",
+   "M2：奥のエッジとコーナーを正しい向きでペアにする。 M列で奥エッジ UF→DB。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 7,
+  "title": "例題 4｜配置 4（4手）",
+  "intro": "まずペアを作り、残りのペアを先に逃がすルートと比較する。",
+  "sol": "M2 U F B",
+  "notes": [
+   "DL接続済み ／ 奥ペアあり。次の一手を予想。",
+   "M2：手前のエッジとコーナーを正しい向きでペアにする。 M列で手前エッジ UB→DF。",
+   "U：位置・向きの調整：奥エッジ UL→UB、奥コーナー ULF→ULB。 先にFを回すと奥ペアが離れる。先にこの手で逃がせば、スクエアの次にそのペアを入れられる。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ],
+  "alt": "M2 F U' R M2 B'",
+  "altNotes": [
+   "DL接続済み ／ 奥ペアあり",
+   "M2：手前のエッジとコーナーを正しい向きでペアにする。 M列で手前エッジ UB→DF。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。 奥のペアを一時的に離す。",
+   "U'：位置・向きの調整：奥エッジ UL→UF、奥コーナー URF→URB。",
+   "R：位置・向きの調整：奥コーナー URB→DRB。",
+   "M2：奥のエッジとコーナーを正しい向きでペアにする。 M列で奥エッジ UF→DB。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ },
+ {
+  "cat": 7,
+  "title": "例題 5｜配置 5（4手）",
+  "intro": "まずペアを作り、残りのペアを先に逃がすルートと比較する。",
+  "sol": "M' U F B",
+  "notes": [
+   "DL接続済み ／ 奥ペアあり。次の一手を予想。",
+   "M'：手前のエッジとコーナーを正しい向きでペアにする。 M列で手前エッジ DB→DF。",
+   "U：位置・向きの調整：奥エッジ UL→UB、奥コーナー ULF→ULB。 先にFを回すと奥ペアが離れる。先にこの手で逃がせば、スクエアの次にそのペアを入れられる。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。",
+   "B：奥の既存ペアをBでまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ],
+  "alt": "M' F U' R M2 B'",
+  "altNotes": [
+   "DL接続済み ／ 奥ペアあり",
+   "M'：手前のエッジとコーナーを正しい向きでペアにする。 M列で手前エッジ DB→DF。",
+   "F：手前の既存ペアをFでまとめて左センター側に入れる。 手前の2×2スクエア完成。 奥のペアを一時的に離す。",
+   "U'：位置・向きの調整：奥エッジ UL→UF、奥コーナー URF→URB。",
+   "R：位置・向きの調整：奥コーナー URB→DRB。",
+   "M2：奥のエッジとコーナーを正しい向きでペアにする。 M列で奥エッジ UF→DB。",
+   "B'：奥の既存ペアをB'でまとめて左センター側に入れる。 奥の2×2スクエア完成。 6個のパーツがつながり、FB完成。"
+  ]
+ }
 ];
 const C={'1,0,0':'#fa8426','-1,0,0':'#dc353d','0,1,0':'#f4d335','0,-1,0':'#f8fafc','0,0,1':'#18a36c','0,0,-1':'#3978dc'};const names=['L','DL','FL','DLF','BL','DBL'];const targets=[[-1,0,0],[-1,-1,0],[-1,0,1],[-1,-1,1],[-1,0,-1],[-1,-1,-1]];const axes={R:[0,1,-1],L:[0,-1,1],U:[1,1,-1],D:[1,-1,1],F:[2,1,-1],B:[2,-1,1],M:[0,0,1],r:[0,2,-1]};const normals=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];const dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);const add=(a,b)=>a.map((x,i)=>x+b[i]);const mul=(a,s)=>a.map(x=>x*s);const eq=(a,b)=>a.every((x,i)=>x===b[i]);const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 function rotate(v,a,t){let [x,y,z]=v,c=Math.cos(t),s=Math.sin(t);return a===0?[x,y*c-z*s,y*s+z*c]:a===1?[x*c+z*s,y,-x*s+z*c]:[x*c-y*s,x*s+y*c,z]}
@@ -18,7 +471,8 @@ function exact(v,a,t){return rotate(v,a,t).map(Math.round)}
 function params(m){let [a,l,d]=axes[m[0]];return {a,l,t:d*(m.includes("'")?-1:1)*(m.includes('2')?Math.PI:Math.PI/2)}}function inLayer(p,a,l){return l===2?p[a]>=0:p[a]===l}function move(cs,m){let {a,l,t}=params(m);for(let q of cs)if(inLayer(q.p,a,l)){q.p=exact(q.p,a,t);for(let s of q.st)s.n=exact(s.n,a,t)}}function inv(m){return m.includes('2')?m:m.includes("'")?m.slice(0,-1):m+"'"}function invert(s){return s.split(' ').reverse().map(inv).join(' ')}function create(){let cs=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;let p=[x,y,z],id=targets.findIndex(v=>eq(v,p));cs.push({p:[...p],home:[...p],id,st:normals.filter(n=>dot(p,n)===1).map(n=>({n:[...n],home:[...n],c:C[n]}))})}return cs}function isSolved(q){return eq(q.p,q.home)&&q.st.every(s=>eq(s.n,s.home))}
 const $=id=>document.getElementById(id);let idx=0,alt=false,step=0,cs=[],yaw=-.65,elev=.45,active=null,playing=false,raf=0,epoch=0;const base="R U R' U' R2 U2";function cur(){return lessons[idx]}function seq(){return (alt?cur().alt:cur().sol).split(' ')}function setup(){return base+' '+invert(cur().sol)}function makeState(n){let q=create();setup().split(' ').forEach(m=>move(q,m));seq().slice(0,n).forEach(m=>move(q,m));return q}
 const cv=$('cube'),ctx=cv.getContext('2d');function draw(){let r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,r.width,r.height);let dir=[Math.sin(yaw)*Math.cos(elev),Math.sin(elev),Math.cos(yaw)*Math.cos(elev)],right=[Math.cos(yaw),0,-Math.sin(yaw)],up=cross(dir,right),scale=Math.min(r.width,r.height)*.185;function project(v){return [r.width/2+dot(v,right)*scale,r.height/2-dot(v,up)*scale]};let faces=[];for(let q of cs){let a=active&&inLayer(q.p,active.a,active.l)?active:null;let trans=v=>a?rotate(v,a.a,a.angle):v;for(let n of normals){let nn=trans(n);if(dot(nn,dir)<.001)continue;let u=Math.abs(n[0])===1?[0,1,0]:[1,0,0],v=cross(n,u),center=add(q.p,mul(n,.465));let corners=size=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>project(trans(add(center,add(mul(u,i*size),mul(v,j*size))))));let st=q.st.find(s=>eq(s.n,n));faces.push({depth:dot(trans(center),dir),body:corners(.465),st:st?corners(.403):null,col:st&&(q.id>=0||$('all').checked)?st.c:'#aeb8c4',target:q.id>=0})}}faces.sort((a,b)=>a.depth-b.depth);function poly(p,fill,stroke,w){ctx.beginPath();p.forEach((v,i)=>i?ctx.lineTo(...v):ctx.moveTo(...v));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}for(let f of faces){poly(f.body,'#263241');if(f.st)poly(f.st,f.col,f.target?'#ffffff90':'#64748b55',f.target?1.3:.7)}}
-function where(p){return (p[1]===1?'U':p[1]===-1?'D':'')+(p[0]===1?'R':p[0]===-1?'L':'')+(p[2]===1?'F':p[2]===-1?'B':'')||'中心'}function update(){let s=seq(),notes=alt?cur().altNotes:cur().notes; $('intro').textContent=cur().intro;$('compare').classList.toggle('hide',!cur().alt);$('good').setAttribute('aria-pressed',String(!alt));$('bad').setAttribute('aria-pressed',String(alt));$('setup').textContent=setup();$('step').textContent=step===0?'開始配置':step===s.length?'FB完成！':`STEP ${step} / ${s.length}　${s[step-1]}`;$('explain').textContent=notes[step];$('moves').replaceChildren(...s.map((m,i)=>{let b=document.createElement('button');b.textContent=m;b.className=i<step?'done':i===step?'next':'';b.onclick=()=>jump(i+1);return b}));let tq=cs.filter(q=>q.id>=0).sort((a,b)=>a.id-b.id);$('count').textContent=`完成 ${tq.filter(isSolved).length}/6`;$('status').replaceChildren(...tq.map(q=>{let d=document.createElement('div');d.className='piece'+(isSolved(q)?' ok':'');let colors=q.st.map(s=>`<i class="sw" style="background:${s.c}"></i>`).join('');d.innerHTML=colors+`<b>${names[q.id]}</b><br>${where(q.p)}${isSolved(q)?' ✓':''}`;return d}));$('prev').disabled=step===0||!!active;$('next').disabled=step===s.length||!!active;$('play').textContent=playing?'停止':'連続再生';draw()}
+function where(p){return (p[1]===1?'U':p[1]===-1?'D':'')+(p[0]===1?'R':p[0]===-1?'L':'')+(p[2]===1?'F':p[2]===-1?'B':'')||'中心'}function update(){let s=seq(),notes=alt?cur().altNotes:cur().notes; $('intro').textContent=cur().intro;$('good').textContent='先読み '+cur().sol.split(' ').length+'手';$('bad').textContent=cur().alt?'先にスクエア '+cur().alt.split(' ').length+'手':'比較';$('compare').classList.toggle('hide',!cur().alt);$('good').setAttribute('aria-pressed',String(!alt));$('bad').setAttribute('aria-pressed',String(alt));$('setup').textContent=setup();$('step').textContent=step===0?'開始配置':step===s.length?'FB完成！':`STEP ${step} / ${s.length}　${s[step-1]}`;$('explain').textContent=notes[step];$('moves').replaceChildren(...s.map((m,i)=>{let b=document.createElement('button');b.textContent=m;b.className=i<step?'done':i===step?'next':'';b.onclick=()=>jump(i+1);return b}));let tq=cs.filter(q=>q.id>=0).sort((a,b)=>a.id-b.id);$('count').textContent=`完成 ${tq.filter(isSolved).length}/6`;$('status').replaceChildren(...tq.map(q=>{let d=document.createElement('div');d.className='piece'+(isSolved(q)?' ok':'');let colors=q.st.map(s=>`<i class="sw" style="background:${s.c}"></i>`).join('');d.innerHTML=colors+`<b>${names[q.id]}</b><br>${where(q.p)}${isSolved(q)?' ✓':''}`;return d}));$('prev').disabled=step===0||!!active;$('next').disabled=step===s.length||!!active;$('play').textContent=playing?'停止':'連続再生';const hidden=$('hideSolution').checked&&step===0;$('moves').classList.toggle('hide',hidden);$('compare').classList.toggle('hide',hidden||!cur().alt);$('revealSolution').classList.toggle('hide',!hidden);for(const id of ['next','play'])if(hidden)$(id).disabled=true;else if(id==='play')$(id).disabled=false;if(hidden)$('explain').textContent='対象パーツの配置を見て、次に何を作るか予想しよう。';draw()}
 function stop(){playing=false;epoch++;if(raf)cancelAnimationFrame(raf);raf=0;active=null;cs=makeState(step)}function jump(n){stop();step=n;cs=makeState(n);update()}function animate(forward,callback){if(active)return;let s=seq(),m=forward?s[step]:inv(s[step-1]);if(!m)return;let p=params(m),start=performance.now(),token=epoch;active={...p,angle:0};update();function frame(now){if(token!==epoch)return;let t=Math.max(0,Math.min(1,(now-start)/(m.includes('2')?640:320)));active.angle=p.t*t;draw();if(t<1)raf=requestAnimationFrame(frame);else{move(cs,m);step+=forward?1:-1;active=null;raf=0;update();if(callback)callback()}}raf=requestAnimationFrame(frame)}function chain(){if(!playing)return;if(step>=seq().length){playing=false;update();return}let token=epoch;animate(true,()=>setTimeout(()=>{if(token===epoch)chain()},700))}function choose(i,a=false){stop();idx=i;alt=a;step=0;cs=makeState(0);update()}
-$('lesson').replaceChildren(...lessons.map((l,i)=>new Option(l.title,i)));$('lesson').onchange=e=>choose(+e.target.value);$('good').onclick=()=>choose(idx,false);$('bad').onclick=()=>choose(idx,true);$('reset').onclick=()=>jump(0);$('prev').onclick=()=>{if(!active){playing=false;epoch++;animate(false)}};$('next').onclick=()=>{if(!active){playing=false;epoch++;animate(true)}};$('play').onclick=()=>{if(playing){stop();update()}else{if(step===seq().length)jump(0);playing=true;update();chain()}};$('front').onclick=()=>{yaw=-.65;elev=.45;draw()};$('back').onclick=()=>{yaw=-2.45;elev=.4;draw()};$('bottom').onclick=()=>{yaw=-.65;elev=-.62;draw()};$('all').onchange=draw;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(setup());$('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='作成手順をコピー',1200)}catch{let a=document.createElement('textarea');a.value=setup();document.body.append(a);a.select();try{if(!document.execCommand('copy'))throw Error();$('copy').textContent='コピーしました'}catch{$('copy').textContent='上の手順を長押ししてコピー'}a.remove()}};let ptr=null;cv.onpointerdown=e=>{if(ptr||(e.pointerType==='mouse'&&e.button!==0))return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.classList.add('dragging')};cv.onpointermove=e=>{if(!ptr||e.pointerId!==ptr.id)return;yaw-=(e.clientX-ptr.x)*.008;elev=Math.max(-1.45,Math.min(1.45,elev+(e.clientY-ptr.y)*.008));ptr.x=e.clientX;ptr.y=e.clientY;draw()};function endDrag(e){if(!ptr||e.pointerId!==ptr.id)return;ptr=null;cv.classList.remove('dragging')}cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endDrag;new ResizeObserver(draw).observe(cv);choose(0);
+function populate(cat,selected){const entries=lessons.map((l,i)=>({l,i})).filter(x=>x.l.cat===cat);$('lesson').replaceChildren(...entries.map(({l,i})=>new Option(l.title,i)));const chosen=entries.some(x=>x.i===selected)?selected:entries[0].i;$('lesson').value=chosen;choose(chosen);}
+const categoryLabels=['DL → スクエア','ペアを先に作る・DL後入れ','F/Bで直接挿入','F2/B2で直接挿入','M列でペアを作る','Line + Line','先読み・解法比較'];$('category').replaceChildren(...categoryLabels.map((l,i)=>new Option(String(i+1).padStart(2,'0')+'｜'+l+'（5問）',i+1)));$('category').onchange=e=>populate(+e.target.value);$('lesson').onchange=e=>choose(+e.target.value);$('randomLesson').onclick=()=>{const choices=Array.from($('lesson').options).map(o=>+o.value).filter(i=>i!==idx);const i=choices[Math.random()*choices.length|0];$('lesson').value=i;choose(i);};$('hideSolution').onchange=()=>{if($('hideSolution').checked)jump(0);else update();};$('revealSolution').onclick=()=>{$('hideSolution').checked=false;update();};$('good').onclick=()=>choose(idx,false);$('bad').onclick=()=>choose(idx,true);$('reset').onclick=()=>jump(0);$('prev').onclick=()=>{if(!active){playing=false;epoch++;animate(false)}};$('next').onclick=()=>{if(!active){playing=false;epoch++;animate(true)}};$('play').onclick=()=>{if(playing){stop();update()}else{if(step===seq().length)jump(0);playing=true;update();chain()}};$('front').onclick=()=>{yaw=-.65;elev=.45;draw()};$('back').onclick=()=>{yaw=-2.45;elev=.4;draw()};$('bottom').onclick=()=>{yaw=-.65;elev=-.62;draw()};$('all').onchange=draw;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(setup());$('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='作成手順をコピー',1200)}catch{let a=document.createElement('textarea');a.value=setup();document.body.append(a);a.select();try{if(!document.execCommand('copy'))throw Error();$('copy').textContent='コピーしました'}catch{$('copy').textContent='上の手順を長押ししてコピー'}a.remove()}};let ptr=null;cv.onpointerdown=e=>{if(ptr||(e.pointerType==='mouse'&&e.button!==0))return;ptr={id:e.pointerId,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.classList.add('dragging')};cv.onpointermove=e=>{if(!ptr||e.pointerId!==ptr.id)return;yaw-=(e.clientX-ptr.x)*.008;elev=Math.max(-1.45,Math.min(1.45,elev+(e.clientY-ptr.y)*.008));ptr.x=e.clientX;ptr.y=e.clientY;draw()};function endDrag(e){if(!ptr||e.pointerId!==ptr.id)return;ptr=null;cv.classList.remove('dragging')}cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=endDrag;new ResizeObserver(draw).observe(cv);const initialCat=Math.min(7,Math.max(1,Number(new URLSearchParams(location.search).get('cat'))||1));$('category').value=initialCat;populate(initialCat);
 </script><script>if(window.parent!==window){const sendHeight=()=>{const m=document.querySelector('main');if(m&&m.offsetHeight>0)window.parent.postMessage({type:'roux-fb-lesson-height',height:m.offsetHeight},'*');};new ResizeObserver(sendHeight).observe(document.querySelector('main'));window.addEventListener('load',sendHeight);sendHeight();}</script></body></html>
