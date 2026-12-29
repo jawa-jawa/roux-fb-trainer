@@ -1,20 +1,24 @@
-Roux FB/SB Trainer v2.2 — FBコツ講座・自動解説更新版
+Roux app Git update package (latest icon applied)
 
-【GitHub Pages】
-ZIPを解凍し、README.txt以外の10ファイルを既存のリポジトリの同じ階層にアップロードし、同名ファイルを上書きしてCommit changesしてください。
-既にアイコン対応版を反映済みなら index.html / roux-guide.html / roux_fb_3d.html / fb-coach.js の4ファイルだけで更新できます（fb-coach.jsは新規）。
-GitHub Pagesの反映後、Safariで再読み込みしてください。ホーム画面のアプリは同じURL・同じアイコンなので、通常は追加し直す必要はありません。
+Upload all files in this folder to the root of your GitHub Pages repository and overwrite files with the same names.
 
-【新機能】
-・7種類×5問、計35問。カテゴリ別選択、別の例題、解答非表示。
-・先読み5例題は、同じ配置の短い手順と先にスクエアを作る手順を比較可能。
-・FBランダム練習の各候補の実際の54ステッカー状態から、対象6パーツの位置・向き・つながりを比較し、一手ごとに解説。
-・コツのボタンから該当講座へ移動。対象パーツだけ着色することも可能。
-・先読みは、次の回転を先に行うと残りのペアが離れるなど、検証できる短いパターンのみを検出。
-・最短探索の条件やアルゴリズムは従来通り。SB、CMLL、LSEの教材・機能を保持。
-・ダークテーマの講座、ROUXアイコン、一定速度の回転を保持。
+What is included:
+- Latest approved ROUX icon
+- iPhone / Android / favicon icon files regenerated from that icon
+- Existing FB coach update files (index.html, roux-guide.html, roux_fb_3d.html, fb-coach.js)
+- manifest.webmanifest
 
-【検証】
-35例題の全40ルートがFB完成することをブラウザ内の単体講座とプログラムで確認。
-ランダム練習の探索エンジンをNode.jsで実行し、複数のスクランブル・各4色・Mあり/なしの44候補で解説解析と完成を検証。
-GitHub Pagesでの実行・実機iPhone・ランダム練習のブラウザ統合操作は未確認（環境制限）。
+Recommended upload:
+1. Unzip this package.
+2. Upload every file in the folder to GitHub Pages repo root.
+3. Overwrite existing files with the same names.
+4. Commit the changes.
+
+If your phone still shows the old icon:
+1. Delete the current home-screen icon.
+2. Open the site again in Safari.
+3. Add to Home Screen again.
+
+Note:
+- This package keeps the same icon filenames so the existing HTML does not need to be changed.
+- The icon artwork follows the latest approved version: red and green stickers only where requested; the rest are gray.
